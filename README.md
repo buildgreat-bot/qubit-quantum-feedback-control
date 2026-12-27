@@ -18,6 +18,7 @@ MATLAB and Simulink implementation comparing a baseline proportional feedback PL
    - `make_figures;` — Generates PNG and PDF figures in `figures/` from saved results
    - `run_T10;` — Verifies open-loop gain calibration (`calibrate_eps`) within `0.5%`
    - `run_calibrated_experiments; make_calibrated_figures;` — Reruns E3 & E8 with `calibrate_eps` compensation (`results/E3_E8_cal.mat`, `fig10`–`fig11`)
+   - `run_E9;` — Compares LQI, P-only, and bang-bang (`-u_max*sign(e)`) with identical filter/predictor (`results/E9.mat`)
 
 ## Requirements
 

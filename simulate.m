@@ -11,6 +11,7 @@ if nargin < 7 || isempty(opts)
 end
 no_predictor  = isfield(opts, 'no_predictor')  && opts.no_predictor;
 no_integrator = isfield(opts, 'no_integrator') && opts.no_integrator;
+bang          = isfield(opts, 'bang')          && opts.bang;
 
 [K, M] = size(dW);
 Ts = sim.Ts;
@@ -105,8 +106,13 @@ for k = 0:(K - 1)
         e_hist(idx, :) = e;
 
         % 7.4 Control law + saturation
-        raw = -(ctrl.Kg(1) * e + ctrl.Kg(2) * ap + ctrl.Kg(1 + 2) * q);
-        u_k = min(max(raw, -u_max), u_max);
+        if bang
+            raw = -u_max * sign(e);
+            u_k = raw;
+        else
+            raw = -(ctrl.Kg(1) * e + ctrl.Kg(2) * ap + ctrl.Kg(1 + 2) * q);
+            u_k = min(max(raw, -u_max), u_max);
+        end
 
         % 7.5 Anti-windup (conditional integration)
         if ~no_integrator

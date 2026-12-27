@@ -284,7 +284,19 @@ max(abs(eig(Ad - Bd*Kg))) = 0.989987 (< 1)
 - **What is happening:** Discards the initial `t_skip = 10 us` `[CHOICE]` transient (so metrics measure steady-state lock, not the initial turn-on from $|0\rangle$) and averages over `M = 500` `[CHOICE]` independent runs (`T = 80 us` `[PAPER]`):
   - **Synchronization efficiency:** $D = \langle \vec{r}_{\text{ref}} \cdot \vec{r}_{\text{true}} \rangle$ (nominal: $D_A = 0.3552 \pm 0.0079$, $D_B = 0.5602 \pm 0.0033$, paired gain $\Delta D = +0.2049 \pm 0.0053$).
   - **Note on `E4` (Detuning):** The flat `E4` curve ($\Delta\omega/2\pi = \pm 0.2\text{ MHz}$) is **weak evidence of detuning robustness**, because $\sqrt{3^2 + 0.2^2}\text{ MHz} \approx 3.0067\text{ MHz}$ changes the $3\text{ MHz}$ rotation rate by only $\sim 6.7\text{ kHz}$ ($0.22\%$).
-  - **Honest limit of B (without calibration):** Under large uncalibrated plant gain mismatch ($\epsilon = \pm 10\%$ in `E3`/`E8`), the predictor's open-loop roll-forward uses $\epsilon = 0$ and drifts in phase over 250 ns, so $D_B$ drops below $D_A$ ($-0.0897$ vs $-0.0366$ at $\epsilon = -0.10$; $-0.0635$ vs $-0.0135$ at $\epsilon = +0.10$). See **Stage 9** for how pre-run open-loop calibration (`calibrate_eps.m`) eliminates this mismatch and restores $D_B = 0.5596\text{–}0.5602$.
+  - **Delay and drift limits:**
+    - *Delay limit (`E5`):* Performance peaks at matched $\tau = 250\text{ ns}$ ($D_B = 0.5602$) and degrades symmetrically under unmodelled delay mismatch: $\pm 25\text{ ns}$ reduces $D_B$ to $0.5006 / 0.4951$, and $\pm 50\text{ ns}$ reduces $D_B$ to $0.3273 / 0.3246$.
+    - *Drift / gain-mismatch limit (`E3`, `E8`):* Without calibration, Rabi-frequency drift or gain mismatch of $\pm 5\%$ to $\pm 10\%$ collapses $D_B$ ($0.1801 / 0.2218$ at $\pm 5\%$; $-0.0897 / -0.0635$ at $\pm 10\%$) because the filter and predictor assume $\epsilon = 0$ and accumulate phase error over the $250\text{ ns}$ roll-forward. See **Stage 9** for how pre-run open-loop calibration (`calibrate_eps.m`) eliminates static $\epsilon$ mismatch and restores $D_B = 0.5596\text{–}0.5602$.
+
+**E9: Control-Law Comparison (Identical Filter, Predictor, Noise, and Seed `1001`, `M = 500`):**
+
+| Control Law | $D$ (95% CI) | $J_u$ ($\text{rad}^2/\text{s}$) | Saturation Fraction |
+| :--- | :---: | :---: | :---: |
+| **LQI** (`Kg_best`) | `0.5602 +/- 0.0033` | `5.891e+08 +/- 2.117e+06` | `45.69% +/- 0.27%` |
+| **P only** (`[Kg_best(1), 0, 0]`) | `0.5605 +/- 0.0034` | `7.305e+08 +/- 1.512e+06` | `62.47% +/- 0.21%` |
+| **Bang-bang** (`-u_max*sign(e)`) | `0.5605 +/- 0.0033` | `9.949e+08 +/- 1.569e-07` | `100.00% +/- 0.00%` |
+
+- **What E9 shows:** All three control laws achieve virtually identical synchronization ($D \approx 0.5602\text{–}0.5605$, within CI). Thus, the **`+0.205` synchronization gain over PLL (`0.3552 -> 0.5602`) comes from the quantum filter + delay predictor**, not from the LQI feedback law. LQI's advantage is **control efficiency**: it uses **19% less control energy** than P-only (`5.891e8` vs `7.305e8`) and **41% less** than bang-bang (`9.949e8`), with **45.69% saturation** vs **62.47%** and **100.00%**.
 
 **Stage 8 Outputs, Robustness Sweeps, & Summary Table:**
 ```text

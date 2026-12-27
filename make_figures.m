@@ -230,6 +230,26 @@ s = sprintf('%.4f +/- %.4f', val, ci);
 end
 
 function save_fig(fig_h, base_path, dpi_flag)
+set(fig_h, 'Color', 'w', 'InvertHardcopy', 'off');
+axs = findall(fig_h, 'Type', 'axes');
+for idx = 1:length(axs)
+    ax = axs(idx);
+    set(ax, 'Color', 'w', 'XColor', 'k', 'YColor', 'k', 'ZColor', 'k', ...
+        'GridColor', [0.8, 0.8, 0.8], 'GridAlpha', 1);
+    set(ax.Title,  'Color', 'k');
+    set(ax.XLabel, 'Color', 'k');
+    set(ax.YLabel, 'Color', 'k');
+end
+txts = findall(fig_h, 'Type', 'text');
+set(txts, 'Color', 'k');
+lgs = findall(fig_h, 'Type', 'legend');
+for idx = 1:length(lgs)
+    set(lgs(idx), 'Color', 'w', 'TextColor', 'k', 'EdgeColor', 'k');
+end
+cbs = findall(fig_h, 'Type', 'colorbar');
+for idx = 1:length(cbs)
+    set(cbs(idx), 'Color', 'k');
+end
 print(fig_h, '-dpng', dpi_flag, [base_path '.png']);
 print(fig_h, '-dpdf', '-bestfit', [base_path '.pdf']);
 close(fig_h);
