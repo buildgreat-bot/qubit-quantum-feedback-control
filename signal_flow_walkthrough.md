@@ -284,26 +284,26 @@ max(abs(eig(Ad - Bd*Kg))) = 0.989987 (< 1)
 - **What is happening:** Discards the initial `t_skip = 10 us` `[CHOICE]` transient (so metrics measure steady-state lock, not the initial turn-on from $|0\rangle$) and averages over `M = 500` `[CHOICE]` independent runs (`T = 80 us` `[PAPER]`):
   - **Synchronization efficiency:** $D = \langle \vec{r}_{\text{ref}} \cdot \vec{r}_{\text{true}} \rangle$ (nominal: $D_A = 0.3552 \pm 0.0079$, $D_B = 0.5602 \pm 0.0033$, paired gain $\Delta D = +0.2049 \pm 0.0053$).
   - **Note on `E4` (Detuning):** The flat `E4` curve ($\Delta\omega/2\pi = \pm 0.2\text{ MHz}$) is **weak evidence of detuning robustness**, because $\sqrt{3^2 + 0.2^2}\text{ MHz} \approx 3.0067\text{ MHz}$ changes the $3\text{ MHz}$ rotation rate by only $\sim 6.7\text{ kHz}$ ($0.22\%$).
-  - **Honest limit of B:** Under large plant gain mismatch ($\epsilon = \pm 10\%$ in `E3`/`E8`), the predictor's open-loop roll-forward uses $\epsilon_{\text{nom}} = 0$ and drifts in phase over 250 ns, so $D_B$ drops below $D_A$ ($-0.0897$ vs $-0.0366$ at $\epsilon = -0.10$; $-0.0635$ vs $-0.0135$ at $\epsilon = +0.10$).
+  - **Honest limit of B (without calibration):** Under large uncalibrated plant gain mismatch ($\epsilon = \pm 10\%$ in `E3`/`E8`), the predictor's open-loop roll-forward uses $\epsilon = 0$ and drifts in phase over 250 ns, so $D_B$ drops below $D_A$ ($-0.0897$ vs $-0.0366$ at $\epsilon = -0.10$; $-0.0635$ vs $-0.0135$ at $\epsilon = +0.10$). See **Stage 9** for how pre-run open-loop calibration (`calibrate_eps.m`) eliminates this mismatch and restores $D_B = 0.5596\text{–}0.5602$.
 
-**Stage 8 Outputs, Robustness Sweeps, & Summary Plots:**
+**Stage 8 Outputs, Robustness Sweeps, & Summary Table:**
 ```text
 --- T6 & T7 Verification ---
 [T6] Sign check: D_open=-0.0051, D_A=0.3479 (+0.3531), D_B=0.5621 (+0.5673) -> PASS
 [T7] Time-step Ts vs Ts/2: |dD_A|=0.00510, |dD_B|=0.00158 (tol 0.010) -> PASS
-
---- E1 & E2 Summary (M = 500, seed = 1001) ---
-  Open        : D=-0.0104+/-0.0102, F_tgt=0.4948+/-0.0051, e_rms=1.8203+/-0.0156, r_yz=0.6752+/-0.0023, Ju=0.000e+00+/-0.000e+00
-  A (PLL)     : D=0.3552+/-0.0079, F_tgt=0.6776+/-0.0040, e_rms=1.2245+/-0.0160, r_yz=0.6755+/-0.0024, Ju=8.301e+08+/-2.410e+05
-  B (LQI)     : D=0.5602+/-0.0033, F_tgt=0.7801+/-0.0017, e_rms=0.7432+/-0.0079, r_yz=0.6751+/-0.0023, Ju=5.891e+08+/-2.117e+06, F_est=1.0000+/-0.0000, F_pred=0.9667+/-0.0001
-  Paired (B - A) Delta D = 0.2049 +/- 0.0053
-  B (no pred) : D=-0.0086+/-0.0017
-  B (no int)  : D=0.5601+/-0.0033
 ```
 
-![Synchronization Efficiency D(t)](figures/fig3_D_of_t.png)
+**E1 & E2 Summary Table (`M = 500`, `seed = 1001`, 95% CI; Paired `(B - A)` $\Delta D = 0.2049 \pm 0.0053$):**
 
-![E1 & E2 Summary Table](figures/fig9_E1_E2_table.png)
+| Controller | $D$ | $F_{\text{target}}$ | $e_{\text{rms}}$ (rad) | $r_{yz}$ | $J_u$ ($\text{rad}^2/\text{s}$) | $F_{\text{est}}$ | $F_{\text{pred}}$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Open Loop | `-0.0104 +/- 0.0102` | `0.4948 +/- 0.0051` | `1.8203 +/- 0.0156` | `0.6752 +/- 0.0023` | `0.000e+00 +/- 0.000e+00` | N/A | N/A |
+| A (PLL) | `0.3552 +/- 0.0079` | `0.6776 +/- 0.0040` | `1.2245 +/- 0.0160` | `0.6755 +/- 0.0024` | `8.301e+08 +/- 2.410e+05` | N/A | N/A |
+| B (LQI Full) | `0.5602 +/- 0.0033` | `0.7801 +/- 0.0017` | `0.7432 +/- 0.0079` | `0.6751 +/- 0.0023` | `5.891e+08 +/- 2.117e+06` | `1.0000 +/- 0.0000` | `0.9667 +/- 0.0001` |
+| B (No Predictor) | `-0.0086 +/- 0.0017` | `0.4957 +/- 0.0008` | `1.7495 +/- 0.0033` | `0.6761 +/- 0.0024` | `9.417e+08 +/- 4.127e+05` | `1.0000 +/- 0.0000` | `0.7496 +/- 0.0015` |
+| B (No Integrator) | `0.5601 +/- 0.0033` | `0.7801 +/- 0.0017` | `0.7427 +/- 0.0078` | `0.6751 +/- 0.0023` | `5.508e+08 +/- 2.261e+06` | `1.0000 +/- 0.0000` | `0.9667 +/- 0.0001` |
+
+![Synchronization Efficiency D(t)](figures/fig3_D_of_t.png)
 
 ![E3: Gain Mismatch Robustness](figures/fig7a_E3_eps.png)
 
@@ -325,7 +325,7 @@ max(abs(eig(Ad - Bd*Kg))) = 0.989987 (< 1)
   2. Run a bank of `step_cond` quantum filters across candidate gains $\epsilon_c \in [-0.12 : 0.02 : 0.12]$ `[CHOICE]` and compute the continuous-measurement log-likelihood over all steps and shots:
      $$\mathcal{L}(\epsilon_c) = \sum_{\text{shots}} \sum_{k=0}^{K-1} \left( h_k\, dy_k - \frac{1}{2} h_k^2 T_s \right), \qquad h_k = k_M \hat{z}_k \quad (\text{before update})$$
   3. Fit a 3-point parabola around the peak of $\mathcal{L}(\epsilon_c)$ to obtain $\hat{\epsilon}$.
-  4. Divide the microwave drive by $(1 + \hat{\epsilon})$ for both Controllers A and B, leaving effective plant mismatch $\epsilon_{\text{eff}} = \frac{1 + \epsilon}{1 + \hat{\epsilon}} - 1$.
+  4. Divide the microwave drive by $(1 + \hat{\epsilon})$ for both Controllers A and B, leaving effective plant mismatch $\epsilon_{\text{eff}} = \frac{1 + \epsilon}{1 + \hat{\epsilon}} - 1$. *(Note: calibration is applied as $\epsilon_{\text{eff}}$ in the MATLAB simulation scripts only; the Simulink model `qubit_loop.slx` was not modified.)*
 - **Outputs (`T10` & Calibrated `E3`/`E8`, saved separately to `results/E3_E8_cal.mat`):**
   ```text
   === T10: Calibration Accuracy (tol = 0.0050) ===

@@ -19,7 +19,7 @@ dpi_flag = ['-r' num2str(cfg.slx.fig_dpi)];
 
 %% Fig 1: Example trajectory z and reference (open / A / B)
 % Show first 5 us and last 5 us for clarity of Rabi oscillations
-f1 = figure('Visible', 'off', 'Position', [100, 100, 1000, 650]);
+f1 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 1000, 650]);
 t_win1 = t_us <= 5;
 t_win2 = t_us >= (cfg.sim.T * 1e6 - 5);
 
@@ -43,19 +43,29 @@ title('Example Trajectory z(t) vs Reference (75 - 80 \mus)');
 grid on;
 save_fig(f1, 'figures/fig1_example_trajectory', dpi_flag);
 
-%% Fig 2: Ensemble mean z(t)
-f2 = figure('Visible', 'off', 'Position', [100, 100, 1000, 500]);
+%% Fig 2: Ensemble mean z(t) (full envelope + zoomed steady-state window)
+f2 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 1000, 620]);
+t_zoom = (t_us >= 10) & (t_us <= 13);
+subplot(2, 1, 1);
 plot(t_us, e1_traj.z_mean_open, 'Color', [0.5 0.5 0.5], 'LineWidth', 1.0); hold on;
 plot(t_us, e1_traj.z_mean_A, 'b-', 'LineWidth', 1.0);
 plot(t_us, e1_traj.z_mean_B, 'r-', 'LineWidth', 1.0);
-xlabel('Time (\mus)'); ylabel('Ensemble Mean \langle z(t) \rangle');
-title(sprintf('Ensemble Mean z(t) (M = %d)', cfg.sim.M));
+xlabel('Time (\mus)'); ylabel('\langle z(t) \rangle');
+title(sprintf('Ensemble Mean z(t) Full Run (M = %d)', cfg.sim.M));
 legend('Open Loop', 'A (PLL)', 'B (LQI)', 'Location', 'northeast');
+grid on;
+
+subplot(2, 1, 2);
+plot(t_us(t_zoom), e1_traj.z_mean_open(t_zoom), 'Color', [0.5 0.5 0.5], 'LineWidth', 1.1); hold on;
+plot(t_us(t_zoom), e1_traj.z_mean_A(t_zoom), 'b-', 'LineWidth', 1.2);
+plot(t_us(t_zoom), e1_traj.z_mean_B(t_zoom), 'r-', 'LineWidth', 1.2);
+xlabel('Time (\mus)'); ylabel('\langle z(t) \rangle');
+title('Ensemble Mean z(t) Zoomed (10 - 13 \mus)');
 grid on;
 save_fig(f2, 'figures/fig2_ensemble_mean_z', dpi_flag);
 
 %% Fig 3: D(t) for A and B with 95% CI
-f3 = figure('Visible', 'off', 'Position', [100, 100, 950, 500]);
+f3 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 950, 500]);
 fill([t_us, fliplr(t_us)], ...
      [e1_traj.D_t_A_mean + e1_traj.D_t_A_ci, fliplr(e1_traj.D_t_A_mean - e1_traj.D_t_A_ci)], ...
      'b', 'FaceAlpha', 0.15, 'EdgeColor', 'none'); hold on;
@@ -73,7 +83,7 @@ grid on;
 save_fig(f3, 'figures/fig3_D_of_t', dpi_flag);
 
 %% Fig 4: Phase error e histogram (t_k >= t_skip)
-f4 = figure('Visible', 'off', 'Position', [100, 100, 850, 500]);
+f4 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 850, 500]);
 edges = linspace(-pi, pi, cfg.exp.hist_bins + 1);
 histogram(e1_traj.e_A_samples, edges, 'Normalization', 'pdf', 'FaceColor', 'b', 'FaceAlpha', 0.4, 'EdgeColor', 'none'); hold on;
 histogram(e1_traj.e_B_samples, edges, 'Normalization', 'pdf', 'FaceColor', 'r', 'FaceAlpha', 0.4, 'EdgeColor', 'none');
@@ -84,35 +94,60 @@ legend(sprintf('A (PLL), e_{rms}=%.3f rad', m_A.e_rms_mean), ...
 xlim([-pi, pi]); grid on;
 save_fig(f4, 'figures/fig4_e_histogram', dpi_flag);
 
-%% Fig 5: Command u(t)
-f5 = figure('Visible', 'off', 'Position', [100, 100, 950, 500]);
+%% Fig 5: Command u(t) (full run + zoomed steady-state window)
+f5 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 950, 620]);
 u_max_mhz = cfg.sim.u_max / (2 * pi * 1e6);
+t_zoom = (t_us >= 10) & (t_us <= 13);
+subplot(2, 1, 1);
 plot(t_us, e1_traj.u_A_ex / (2 * pi * 1e6), 'b-', 'LineWidth', 0.8); hold on;
 plot(t_us, e1_traj.u_B_ex / (2 * pi * 1e6), 'r-', 'LineWidth', 0.8);
 yline( u_max_mhz, 'k--', 'LineWidth', 1.0);
 yline(-u_max_mhz, 'k--', 'LineWidth', 1.0);
-xlabel('Time (\mus)'); ylabel('Control Command u / (2\pi) [MHz]');
-title('Example Control Command u(t)');
+xlabel('Time (\mus)'); ylabel('u / (2\pi) [MHz]');
+title('Example Control Command u(t) Full Run');
 legend('A (PLL)', 'B (LQI)', '\pm u_{max}', 'Location', 'northeast');
+grid on;
+
+subplot(2, 1, 2);
+plot(t_us(t_zoom), e1_traj.u_A_ex(t_zoom) / (2 * pi * 1e6), 'b-', 'LineWidth', 1.1); hold on;
+plot(t_us(t_zoom), e1_traj.u_B_ex(t_zoom) / (2 * pi * 1e6), 'r-', 'LineWidth', 1.1);
+yline( u_max_mhz, 'k--', 'LineWidth', 1.0);
+yline(-u_max_mhz, 'k--', 'LineWidth', 1.0);
+xlabel('Time (\mus)'); ylabel('u / (2\pi) [MHz]');
+title('Example Control Command u(t) Zoomed (10 - 13 \mus)');
 grid on;
 save_fig(f5, 'figures/fig5_command_u', dpi_flag);
 
-%% Fig 6: F_est and F_pred
-f6 = figure('Visible', 'off', 'Position', [100, 100, 950, 500]);
+%% Fig 6: F_est and F_pred (full run + zoomed steady-state window)
+f6 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 950, 620]);
 N_nom = cfg.sim.N;
 K = cfg.sim.K;
 idx_est = 1:(K - N_nom);
 F_est_ex  = single_bloch_fidelity(e1_traj.r_hat_B_ex(:, idx_est), e1_traj.r_B_ex(:, idx_est));
 F_pred_ex = single_bloch_fidelity(e1_traj.r_pred_B_ex, e1_traj.r_B_ex);
-plot(t_us(idx_est), F_est_ex, 'b-', 'LineWidth', 1.0); hold on;
+t_est_us = t_us(idx_est);
+z_est = (t_est_us >= 10) & (t_est_us <= 15);
+z_prd = (t_us >= 10) & (t_us <= 15);
+
+subplot(2, 1, 1);
+plot(t_est_us, F_est_ex, 'b-', 'LineWidth', 1.0); hold on;
 plot(t_us, F_pred_ex, 'r-', 'LineWidth', 1.0);
 yline(m_B.F_est_mean,  'b--', 'LineWidth', 1.0);
 yline(m_B.F_pred_mean, 'r--', 'LineWidth', 1.0);
 xlabel('Time (\mus)'); ylabel('Uhlmann Fidelity');
-title('Controller B: Estimator Fidelity F_{est} and Predictor Fidelity F_{pred}');
+title('Controller B: F_{est}(t) and F_{pred}(t) Full Run');
 legend(sprintf('F_{est}(t) (ex), mean=%.4f', m_B.F_est_mean), ...
        sprintf('F_{pred}(t) (ex), mean=%.4f', m_B.F_pred_mean), 'Location', 'southeast');
 ylim([0.85, 1.005]); grid on;
+
+subplot(2, 1, 2);
+plot(t_est_us(z_est), F_est_ex(z_est), 'b-', 'LineWidth', 1.2); hold on;
+plot(t_us(z_prd), F_pred_ex(z_prd), 'r-', 'LineWidth', 1.2);
+yline(m_B.F_est_mean,  'b--', 'LineWidth', 1.0);
+yline(m_B.F_pred_mean, 'r--', 'LineWidth', 1.0);
+xlabel('Time (\mus)'); ylabel('Uhlmann Fidelity');
+title('Controller B: F_{est}(t) and F_{pred}(t) Zoomed (10 - 15 \mus)');
+ylim([0.92, 1.002]); grid on;
 save_fig(f6, 'figures/fig6_F_est_pred', dpi_flag);
 
 %% Fig 7a..7e: One plot per robustness sweep (E3..E7)
@@ -123,7 +158,7 @@ plot_sweep(cfg.exp.eta_list,       E6, 'Measurement Efficiency \eta', 'E6: Effic
 plot_sweep(cfg.exp.T1_list * 1e6,  E7, 'True T_1 [\mus]', 'E7: Relaxation Time T_1 Robustness', 'figures/fig7e_E7_T1', dpi_flag);
 
 %% Fig 8: E8 2-D heatmaps (A and B)
-f8 = figure('Visible', 'off', 'Position', [100, 100, 1050, 450]);
+f8 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 1050, 450]);
 c_min = min([E8_A_D(:); E8_B_D(:)]);
 c_max = max([E8_A_D(:); E8_B_D(:)]);
 
@@ -141,7 +176,7 @@ title('E8: Controller B (LQI) Mean D');
 save_fig(f8, 'figures/fig8_E8_heatmaps', dpi_flag);
 
 %% Fig 9: Summary metrics table for E1 and E2
-f9 = figure('Visible', 'off', 'Position', [100, 100, 1250, 340]);
+f9 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 1250, 340]);
 ax9 = axes('Parent', f9, 'Position', [0.02, 0.05, 0.96, 0.85], 'Visible', 'off');
 xlim(ax9, [0, 1]); ylim(ax9, [0, 1]);
 col_names = {'Controller', 'D', 'F_target', 'e_rms (rad)', 'r_yz', 'Ju (rad^2/s)', 'F_est', 'F_pred'};
@@ -178,7 +213,7 @@ F = (1 + dot_ab + sqrt(max(0, 1 - na2) .* max(0, 1 - nb2))) / 2;
 end
 
 function plot_sweep(x_vals, sw, xlab, ttl, out_base, dpi_flag)
-f = figure('Visible', 'off', 'Position', [100, 100, 750, 480]);
+f = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 750, 480]);
 DA = [sw.A.D_mean]; dA_ci = [sw.A.D_ci];
 DB = [sw.B.D_mean]; dB_ci = [sw.B.D_ci];
 errorbar(x_vals, DA, dA_ci, 'b-o', 'LineWidth', 1.4, 'MarkerSize', 6); hold on;

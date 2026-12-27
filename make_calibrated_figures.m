@@ -17,7 +17,7 @@ dpi_flag = ['-r' num2str(cfg.slx.fig_dpi)];
 eps_pct = cfg.exp.eps_list * 100;
 
 %% Fig 10: E3 Uncalibrated vs Calibrated
-f10 = figure('Visible', 'off', 'Position', [100, 100, 820, 500]);
+f10 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 820, 500]);
 errorbar(eps_pct, [E3.A.D_mean],     [E3.A.D_ci],     'b--o', 'LineWidth', 1.2, 'MarkerSize', 6); hold on;
 errorbar(eps_pct, [E3_cal.A.D_mean], [E3_cal.A.D_ci], 'b-o',  'LineWidth', 1.6, 'MarkerSize', 6);
 errorbar(eps_pct, [E3.B.D_mean],     [E3.B.D_ci],     'r--s', 'LineWidth', 1.2, 'MarkerSize', 6);
@@ -33,7 +33,7 @@ print(f10, '-dpdf', '-bestfit', 'figures/fig10_E3_calibrated.pdf');
 close(f10);
 
 %% Fig 11: E8 Heatmaps Uncalibrated vs Calibrated
-f11 = figure('Visible', 'off', 'Position', [100, 100, 1050, 780]);
+f11 = figure('Visible', 'off', 'Color', 'w', 'Position', [100, 100, 1050, 780]);
 c_min = min([E8_A_D(:); E8_B_D(:); E8_cal_A_D(:); E8_cal_B_D(:)]);
 c_max = max([E8_A_D(:); E8_B_D(:); E8_cal_A_D(:); E8_cal_B_D(:)]);
 dw_mhz = cfg.exp.dw_hz / 1e6;
