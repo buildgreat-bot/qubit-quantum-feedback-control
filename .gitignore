@@ -1,0 +1,17 @@
+# Simulink build & cache artifacts
+slprj/
+*.slxc
+
+# Generated binary MATLAB data (reproducible via tune.m and run_experiments.m)
+*.mat
+results/
+
+# MATLAB / Simulink autosave & temporary files
+*.asv
+*.m~
+*.slx.autosave
+*.slx.r*
+
+# OS files
+Thumbs.db
+.DS_Store
