@@ -16,6 +16,8 @@ MATLAB and Simulink implementation comparing a baseline proportional feedback PL
    - `run_T9;` — Verifies Simulink (`qubit_loop.slx`) matches `simulate.m` within `1e-9`
    - `run_experiments;` — Runs E1–E8 (`M = 500`) and saves `results/*.mat`
    - `make_figures;` — Generates PNG and PDF figures in `figures/` from saved results
+   - `run_T10;` — Verifies open-loop gain calibration (`calibrate_eps`) within `0.5%`
+   - `run_calibrated_experiments; make_calibrated_figures;` — Reruns E3 & E8 with `calibrate_eps` compensation (`results/E3_E8_cal.mat`, `fig10`–`fig11`)
 
 ## Requirements
 

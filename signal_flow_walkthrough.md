@@ -314,3 +314,36 @@ max(abs(eig(Ad - Bd*Kg))) = 0.989987 (< 1)
 ![E7: Relaxation Time T1 Robustness](figures/fig7e_E7_T1.png)
 
 ![E8: 2D Robustness Heatmaps](figures/fig8_E8_heatmaps.png)
+
+---
+
+### Stage 9: Pre-Run Gain Calibration (`calibrate_eps.m`) & Calibrated `E3`/`E8`
+- **Files:** [calibrate_eps.m](calibrate_eps.m), [run_T10.m](tests/run_T10.m), [run_calibrated_experiments.m](run_calibrated_experiments.m), [make_calibrated_figures.m](make_calibrated_figures.m)
+- **Why it is here:** In `E3` and `E8`, uncalibrated plant gain mismatch ($\epsilon = \pm 5\%, \pm 10\%$) caused both controllers to collapse because the filter/predictor assumed $\epsilon = 0$. Before closing the loop, a brief open-loop calibration can measure the true $\epsilon$ directly from the qubit's Rabi oscillation frequency.
+- **What is happening & Governing Equations:**
+  1. Run `M_cal = 100` `[CHOICE]` open-loop shots ($u = 0$, $80\ \mu\text{s}$) with dedicated seed `3003` `[CHOICE]`.
+  2. Run a bank of `step_cond` quantum filters across candidate gains $\epsilon_c \in [-0.12 : 0.02 : 0.12]$ `[CHOICE]` and compute the continuous-measurement log-likelihood over all steps and shots:
+     $$\mathcal{L}(\epsilon_c) = \sum_{\text{shots}} \sum_{k=0}^{K-1} \left( h_k\, dy_k - \frac{1}{2} h_k^2 T_s \right), \qquad h_k = k_M \hat{z}_k \quad (\text{before update})$$
+  3. Fit a 3-point parabola around the peak of $\mathcal{L}(\epsilon_c)$ to obtain $\hat{\epsilon}$.
+  4. Divide the microwave drive by $(1 + \hat{\epsilon})$ for both Controllers A and B, leaving effective plant mismatch $\epsilon_{\text{eff}} = \frac{1 + \epsilon}{1 + \hat{\epsilon}} - 1$.
+- **Outputs (`T10` & Calibrated `E3`/`E8`, saved separately to `results/E3_E8_cal.mat`):**
+  ```text
+  === T10: Calibration Accuracy (tol = 0.0050) ===
+    eps_true=-0.1000 -> eps_hat=-0.09899, |err|=0.00101 -> PASS
+    eps_true=-0.0500 -> eps_hat=-0.05046, |err|=0.00046 -> PASS
+    eps_true=+0.0000 -> eps_hat=+0.00061, |err|=0.00061 -> PASS
+    eps_true=+0.0500 -> eps_hat=+0.05101, |err|=0.00101 -> PASS
+    eps_true=+0.1000 -> eps_hat=+0.09899, |err|=0.00101 -> PASS
+
+  === Calibrated E3 (M = 500, seed = 1001) ===
+    eps=-0.10 -> eps_hat=-0.09899, eps_eff=-0.00112 | D_A=0.3517, D_B=0.5596
+    eps=-0.05 -> eps_hat=-0.05046, eps_eff=+0.00048 | D_A=0.3564, D_B=0.5602
+    eps=+0.00 -> eps_hat=+0.00061, eps_eff=-0.00061 | D_A=0.3534, D_B=0.5600
+    eps=+0.05 -> eps_hat=+0.05101, eps_eff=-0.00096 | D_A=0.3523, D_B=0.5598
+    eps=+0.10 -> eps_hat=+0.09899, eps_eff=+0.00092 | D_A=0.3574, D_B=0.5602
+  ```
+  Across the full 2D `E8` grid ($\epsilon \in [-10\%, +10\%]$, $\Delta\omega/2\pi \in [-0.2, +0.2]\text{ MHz}$), calibration flattens `D_A` to `0.3479–0.3574` and `D_B` to `0.5565–0.5602`.
+
+![E3: Uncalibrated vs Calibrated](figures/fig10_E3_calibrated.png)
+
+![E8: Uncalibrated vs Calibrated Heatmaps](figures/fig11_E8_calibrated.png)

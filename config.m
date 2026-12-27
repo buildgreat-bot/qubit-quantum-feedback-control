@@ -91,6 +91,13 @@ exp.T1_list   = [15 20 25] * 1e-6;                  % E7 true T1 [s] [CHOICE]
 exp.hist_bins = 60;                                 % Histogram bin count for Fig 4 [CHOICE]
 exp.ex_run    = 1;                                  % Example trajectory run index [CHOICE]
 
+%% Calibration parameters (calibrate_eps.m)
+cal = struct();
+cal.M         = 100;                   % Open-loop calibration shots [CHOICE]
+cal.seed      = 3003;                  % Calibration RNG seed [CHOICE]
+cal.eps_grid  = -0.12:0.02:0.12;       % Filter bank grid [CHOICE]
+cal.tol_eps   = 0.005;                 % 0.5% accuracy tolerance (T10) [CHOICE]
+
 %% Simulink model settings
 slx = struct();
 slx.model_name = 'qubit_loop';
@@ -105,5 +112,6 @@ cfg.sim    = sim;
 cfg.tune   = tune;
 cfg.tests  = tests;
 cfg.exp    = exp;
+cfg.cal    = cal;
 cfg.slx    = slx;
 end
