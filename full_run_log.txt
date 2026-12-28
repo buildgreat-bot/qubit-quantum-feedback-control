@@ -1,0 +1,182 @@
+Step 1: Acceptance tests T1-T8...
+[T1] Noise-free rotation: max_err = 2.383e-13 (tol 1.000e-09) -> PASS
+[T2] Vectorized vs matrix: max_diff = 5.551e-16 (tol 1.000e-12) -> PASS
+[T3] Physicality: |tr-1|=0.000e+00, herm=0.000e+00, min_eig=1.079e-05 -> PASS
+[T4] Ensemble vs expm: max_diff=0.0418, max(diff/tol)=0.8433 -> PASS
+[T5] Estimator identity: max_err = 0.000e+00 (tol 1.000e-10) -> PASS
+[T6] Sign check: D_open=-0.0051, D_A=0.3591 (+0.3643), D_B=0.5636 (+0.5688) -> PASS
+[T7] Time-step Ts vs Ts/2: |dD_A|=0.00615, |dD_B|=0.00162 (tol 0.010) -> PASS
+[T8] Reproducibility (for vs parfor): noise_diff=0.0e+00, sim_diff=0.0e+00 -> PASS
+
+Step 2: Tuning PLL (A) and LQI (B)...
+=== Tuning Controllers (M_tune = 100, seed = 2002) ===
+
+--- Controller A (PLL) Tuning ---
+  mult=0.25 (F=0.00812): D = 0.2203 +/- 0.0182
+  mult=0.50 (F=0.01623): D = 0.3117 +/- 0.0167
+  mult=0.75 (F=0.02435): D = 0.3378 +/- 0.0161
+  mult=1.00 (F=0.03247): D = 0.3479 +/- 0.0158
+  mult=1.50 (F=0.04870): D = 0.3552 +/- 0.0155
+  mult=2.00 (F=0.06493): D = 0.3576 +/- 0.0154
+  mult=3.00 (F=0.09740): D = 0.3590 +/- 0.0154
+  mult=4.00 (F=0.12986): D = 0.3591 +/- 0.0153
+Best PLL: mult=4.00, F_best=0.129864, D=0.3591 +/- 0.0153
+
+--- Controller B (LQI) Tuning ---
+  rho_R= 0.10, Ti=0.5us: D = 0.5636 +/- 0.0069, max|eig|=0.98999
+  rho_R= 0.10, Ti=1.0us: D = 0.5633 +/- 0.0069, max|eig|=0.99500
+  rho_R= 0.10, Ti=2.0us: D = 0.5631 +/- 0.0069, max|eig|=0.99750
+  rho_R= 0.10, Ti=5.0us: D = 0.5628 +/- 0.0070, max|eig|=0.99900
+  rho_R= 0.30, Ti=0.5us: D = 0.5633 +/- 0.0069, max|eig|=0.98998
+  rho_R= 0.30, Ti=1.0us: D = 0.5630 +/- 0.0069, max|eig|=0.99500
+  rho_R= 0.30, Ti=2.0us: D = 0.5629 +/- 0.0069, max|eig|=0.99750
+  rho_R= 0.30, Ti=5.0us: D = 0.5627 +/- 0.0069, max|eig|=0.99900
+  rho_R= 1.00, Ti=0.5us: D = 0.5624 +/- 0.0069, max|eig|=0.98993
+  rho_R= 1.00, Ti=1.0us: D = 0.5621 +/- 0.0069, max|eig|=0.99500
+  rho_R= 1.00, Ti=2.0us: D = 0.5620 +/- 0.0069, max|eig|=0.99750
+  rho_R= 1.00, Ti=5.0us: D = 0.5618 +/- 0.0069, max|eig|=0.99900
+  rho_R= 3.00, Ti=0.5us: D = 0.5603 +/- 0.0069, max|eig|=0.98981
+  rho_R= 3.00, Ti=1.0us: D = 0.5600 +/- 0.0068, max|eig|=0.99498
+  rho_R= 3.00, Ti=2.0us: D = 0.5595 +/- 0.0069, max|eig|=0.99750
+  rho_R= 3.00, Ti=5.0us: D = 0.5595 +/- 0.0069, max|eig|=0.99900
+  rho_R=10.00, Ti=0.5us: D = 0.5562 +/- 0.0068, max|eig|=0.98925
+  rho_R=10.00, Ti=1.0us: D = 0.5548 +/- 0.0067, max|eig|=0.99493
+  rho_R=10.00, Ti=2.0us: D = 0.5534 +/- 0.0068, max|eig|=0.99749
+  rho_R=10.00, Ti=5.0us: D = 0.5525 +/- 0.0067, max|eig|=0.99900
+
+Best LQI: rho_R=0.10, Ti=0.5us, D=0.5636
+Kg_best = [4.552498e+07, 1.699903e+00, 8.048808e+13]
+max(abs(eig(Ad - Bd*Kg))) = 0.989987 (< 1)
+Saved tuned.mat
+
+Step 3: Building Simulink model and running T9...
+Built and saved qubit_loop.slx
+Exported Simulink diagrams to figures/slx_*.{png,pdf}
+[T9-open] max|dz|=7.772e-16, max|du/u_max|=0.000e+00 (tol 1.000e-09) -> PASS
+[T9-pll] max|dz|=1.697e-13, max|du/u_max|=5.203e-12 (tol 1.000e-09) -> PASS
+[T9-lqi] max|dz|=3.722e-13, max|du/u_max|=2.741e-11 (tol 1.000e-09) -> PASS
+
+Step 4: Running experiments E1-E8...
+=== Running Experiments (M = 500, seed = 1001) ===
+
+--- E1: Nominal ---
+  Open        : D=-0.0104+/-0.0102, F_tgt=0.4948+/-0.0051, e_rms=1.8203+/-0.0156, r_yz=0.6752+/-0.0023, Ju=0.000e+00+/-0.000e+00
+  A (PLL)     : D=0.3552+/-0.0079, F_tgt=0.6776+/-0.0040, e_rms=1.2245+/-0.0160, r_yz=0.6755+/-0.0024, Ju=8.301e+08+/-2.410e+05
+  B (LQI)     : D=0.5602+/-0.0033, F_tgt=0.7801+/-0.0017, e_rms=0.7432+/-0.0079, r_yz=0.6751+/-0.0023, Ju=5.891e+08+/-2.117e+06, F_est=1.0000+/-0.0000, F_pred=0.9667+/-0.0001
+  Paired (B - A) Delta D = 0.2049 +/- 0.0053
+
+--- E2: Ablations ---
+  B (no pred) : D=-0.0086+/-0.0017, F_tgt=0.4957+/-0.0008, e_rms=1.7495+/-0.0033, r_yz=0.6761+/-0.0024, Ju=9.417e+08+/-4.127e+05, F_est=1.0000+/-0.0000, F_pred=0.7496+/-0.0015
+  B (no int)  : D=0.5601+/-0.0033, F_tgt=0.7801+/-0.0017, e_rms=0.7427+/-0.0078, r_yz=0.6751+/-0.0023, Ju=5.508e+08+/-2.261e+06, F_est=1.0000+/-0.0000, F_pred=0.9667+/-0.0001
+
+--- E3: Gain mismatch eps ---
+  eps=-0.10: D_A=-0.0366, D_B=-0.0897
+  eps=-0.05: D_A=0.0328, D_B=0.1801
+  eps=+0.00: D_A=0.3552, D_B=0.5602
+  eps=+0.05: D_A=0.0934, D_B=0.2218
+  eps=+0.10: D_A=-0.0135, D_B=-0.0635
+
+--- E4: Detuning dw ---
+  dw/2pi=-0.20 MHz: D_A=0.3566, D_B=0.5567
+  dw/2pi=-0.10 MHz: D_A=0.3559, D_B=0.5595
+  dw/2pi=+0.00 MHz: D_A=0.3552, D_B=0.5602
+  dw/2pi=+0.10 MHz: D_A=0.3559, D_B=0.5595
+  dw/2pi=+0.20 MHz: D_A=0.3566, D_B=0.5567
+
+--- E5: True delay tau ---
+  tau=200 ns: D_A=0.1691, D_B=0.3273
+  tau=225 ns: D_A=0.2963, D_B=0.5006
+  tau=250 ns: D_A=0.3552, D_B=0.5602
+  tau=275 ns: D_A=0.3362, D_B=0.4951
+  tau=300 ns: D_A=0.2445, D_B=0.3246
+
+--- E6: Matched eta ---
+  eta=0.20: D_A=0.2337, D_B=0.3872
+  eta=0.46: D_A=0.3552, D_B=0.5602
+  eta=0.70: D_A=0.4368, D_B=0.6698
+  eta=1.00: D_A=0.5206, D_B=0.7796
+
+--- E7: True T1 ---
+  T1=15 us: D_A=0.3471, D_B=0.5517
+  T1=20 us: D_A=0.3552, D_B=0.5602
+  T1=25 us: D_A=0.3602, D_B=0.5653
+
+--- E8: 2-D map (eps x dw) ---
+  (eps=-0.10, dw=-0.2MHz): D_A=-0.0345, D_B=-0.0833
+  (eps=-0.10, dw=-0.1MHz): D_A=-0.0361, D_B=-0.0880
+  (eps=-0.10, dw=+0.0MHz): D_A=-0.0366, D_B=-0.0897
+  (eps=-0.10, dw=+0.1MHz): D_A=-0.0361, D_B=-0.0880
+  (eps=-0.10, dw=+0.2MHz): D_A=-0.0345, D_B=-0.0833
+  (eps=-0.05, dw=-0.2MHz): D_A=0.0408, D_B=0.1993
+  (eps=-0.05, dw=-0.1MHz): D_A=0.0347, D_B=0.1850
+  (eps=-0.05, dw=+0.0MHz): D_A=0.0328, D_B=0.1801
+  (eps=-0.05, dw=+0.1MHz): D_A=0.0347, D_B=0.1850
+  (eps=-0.05, dw=+0.2MHz): D_A=0.0408, D_B=0.1993
+  (eps=+0.00, dw=-0.2MHz): D_A=0.3566, D_B=0.5567
+  (eps=+0.00, dw=-0.1MHz): D_A=0.3559, D_B=0.5595
+  (eps=+0.00, dw=+0.0MHz): D_A=0.3552, D_B=0.5602
+  (eps=+0.00, dw=+0.1MHz): D_A=0.3559, D_B=0.5595
+  (eps=+0.00, dw=+0.2MHz): D_A=0.3566, D_B=0.5567
+  (eps=+0.05, dw=-0.2MHz): D_A=0.0840, D_B=0.2026
+  (eps=+0.05, dw=-0.1MHz): D_A=0.0910, D_B=0.2170
+  (eps=+0.05, dw=+0.0MHz): D_A=0.0934, D_B=0.2218
+  (eps=+0.05, dw=+0.1MHz): D_A=0.0910, D_B=0.2170
+  (eps=+0.05, dw=+0.2MHz): D_A=0.0840, D_B=0.2026
+  (eps=+0.10, dw=-0.2MHz): D_A=-0.0156, D_B=-0.0699
+  (eps=+0.10, dw=-0.1MHz): D_A=-0.0141, D_B=-0.0650
+  (eps=+0.10, dw=+0.0MHz): D_A=-0.0135, D_B=-0.0635
+  (eps=+0.10, dw=+0.1MHz): D_A=-0.0141, D_B=-0.0650
+  (eps=+0.10, dw=+0.2MHz): D_A=-0.0156, D_B=-0.0699
+
+All experiments complete and saved to results/*.mat
+
+Step 5: Generating figures...
+Generated all figures in figures/
+
+Pipeline complete.
+=== T10: Calibration Accuracy (tol = 0.0050) ===
+  eps_true=-0.1000 -> eps_hat=-0.09899, |err|=0.00101 -> PASS
+  eps_true=-0.0500 -> eps_hat=-0.05046, |err|=0.00046 -> PASS
+  eps_true=+0.0000 -> eps_hat=+0.00061, |err|=0.00061 -> PASS
+  eps_true=+0.0500 -> eps_hat=+0.05101, |err|=0.00101 -> PASS
+  eps_true=+0.1000 -> eps_hat=+0.09899, |err|=0.00101 -> PASS
+=== Calibrated E3 (M = 500, seed = 1001) ===
+  eps=-0.10 -> eps_hat=-0.09899, eps_eff=-0.00112 | D_A=0.3517, D_B=0.5596
+  eps=-0.05 -> eps_hat=-0.05046, eps_eff=+0.00048 | D_A=0.3564, D_B=0.5602
+  eps=+0.00 -> eps_hat=+0.00061, eps_eff=-0.00061 | D_A=0.3534, D_B=0.5600
+  eps=+0.05 -> eps_hat=+0.05101, eps_eff=-0.00096 | D_A=0.3523, D_B=0.5598
+  eps=+0.10 -> eps_hat=+0.09899, eps_eff=+0.00092 | D_A=0.3574, D_B=0.5602
+
+=== Calibrated E8 (eps x dw) ===
+  (eps=-0.10, dw=-0.2MHz) eps_hat=-0.09667: D_A=0.3479, D_B=0.5565
+  (eps=-0.10, dw=-0.1MHz) eps_hat=-0.09841: D_A=0.3508, D_B=0.5588
+  (eps=-0.10, dw=+0.0MHz) eps_hat=-0.09899: D_A=0.3517, D_B=0.5596
+  (eps=-0.10, dw=+0.1MHz) eps_hat=-0.09841: D_A=0.3508, D_B=0.5588
+  (eps=-0.10, dw=+0.2MHz) eps_hat=-0.09667: D_A=0.3479, D_B=0.5565
+  (eps=-0.05, dw=-0.2MHz) eps_hat=-0.04816: D_A=0.3533, D_B=0.5573
+  (eps=-0.05, dw=-0.1MHz) eps_hat=-0.04988: D_A=0.3556, D_B=0.5595
+  (eps=-0.05, dw=+0.0MHz) eps_hat=-0.05046: D_A=0.3564, D_B=0.5602
+  (eps=-0.05, dw=+0.1MHz) eps_hat=-0.04988: D_A=0.3556, D_B=0.5595
+  (eps=-0.05, dw=+0.2MHz) eps_hat=-0.04816: D_A=0.3533, D_B=0.5573
+  (eps=+0.00, dw=-0.2MHz) eps_hat=+0.00280: D_A=0.3509, D_B=0.5572
+  (eps=+0.00, dw=-0.1MHz) eps_hat=+0.00116: D_A=0.3528, D_B=0.5593
+  (eps=+0.00, dw=+0.0MHz) eps_hat=+0.00061: D_A=0.3534, D_B=0.5600
+  (eps=+0.00, dw=+0.1MHz) eps_hat=+0.00116: D_A=0.3528, D_B=0.5593
+  (eps=+0.00, dw=+0.2MHz) eps_hat=+0.00280: D_A=0.3509, D_B=0.5572
+  (eps=+0.05, dw=-0.2MHz) eps_hat=+0.05331: D_A=0.3498, D_B=0.5569
+  (eps=+0.05, dw=-0.1MHz) eps_hat=+0.05161: D_A=0.3516, D_B=0.5590
+  (eps=+0.05, dw=+0.0MHz) eps_hat=+0.05101: D_A=0.3523, D_B=0.5598
+  (eps=+0.05, dw=+0.1MHz) eps_hat=+0.05161: D_A=0.3516, D_B=0.5590
+  (eps=+0.05, dw=+0.2MHz) eps_hat=+0.05331: D_A=0.3498, D_B=0.5569
+  (eps=+0.10, dw=-0.2MHz) eps_hat=+0.10070: D_A=0.3558, D_B=0.5570
+  (eps=+0.10, dw=-0.1MHz) eps_hat=+0.09942: D_A=0.3570, D_B=0.5594
+  (eps=+0.10, dw=+0.0MHz) eps_hat=+0.09899: D_A=0.3574, D_B=0.5602
+  (eps=+0.10, dw=+0.1MHz) eps_hat=+0.09942: D_A=0.3570, D_B=0.5594
+  (eps=+0.10, dw=+0.2MHz) eps_hat=+0.10070: D_A=0.3558, D_B=0.5570
+Saved results/E3_E8_cal.mat
+Generated figures/fig10_E3_calibrated.{png,pdf} and figures/fig11_E8_calibrated.{png,pdf}
+=== E9: LQI vs P-only vs Bang-Bang (M = 500, seed = 1001) ===
+  LQI       : D = 0.5602 +/- 0.0033 | Ju = 5.891e+08 +/- 2.117e+06 | sat = 45.69% +/- 0.27%
+  P only    : D = 0.5605 +/- 0.0034 | Ju = 7.305e+08 +/- 1.512e+06 | sat = 62.47% +/- 0.21%
+  Bang-bang : D = 0.5605 +/- 0.0033 | Ju = 9.949e+08 +/- 1.569e-07 | sat = 100.00% +/- 0.00%
+Saved results/E9.mat
